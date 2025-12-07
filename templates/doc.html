@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .document-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+        .subsection {
+            margin-bottom: 15px;
+        }
+        .subsection-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .subsection-content {
+            margin-left: 15px;
+            white-space: pre-line;
+        }
+        .empty-section {
+            color: #999;
+            font-style: italic;
+        }
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            font-size: 12px;
+            color: #999;
+            border-top: 1px solid #ddd;
+            padding-top: 10px;
+        }
+        .no-data {
+            color: #999;
+            font-style: italic;
+        }
+        .initial-message {
+            text-align: center;
+            margin: 50px 0;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            font-style: italic;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="document-title">{{ title }}</div>
+        <div class="document-id">Dokument ID: {{ document_id }}</div>
+    </div>
+
+    {% if is_initial %}
+        <div class="initial-message">
+            <p>Dieses Dokument wurde soeben erstellt und enthält noch keine Inhalte.</p>
+            <p>Verwenden Sie die Konversation, um Informationen für die Dokumentsektionen zu sammeln.</p>
+        </div>
+    {% endif %}
+
+    {% if no_approved_content %}
+        <div class="initial-message">
+            <h3>Keine genehmigten Inhalte</h3>
+            <p>{{ custom_message if custom_message else "Für dieses Dokument wurden noch keine Inhalte genehmigt." }}</p>
+            <p>Bitte genehmigen Sie zuerst einige Abschnitte über die Benutzeroberfläche, um sie im PDF anzuzeigen.</p>
+        </div>
+    {% endif %}
+
+    {% if not no_approved_content %}
+    {% for section in structure %}
+    <div class="section">
+        <div class="section-title">{{ section.title }}</div>
+        
+        {% if section.is_empty %}
+            <div class="empty-section"></div>
+        {% else %}
+            {% for subsec_name in section.subsections %}
+                <div class="subsection">
+                    <div class="subsection-title">{{ subsec_name }}</div>
+                    <div class="subsection-content">
+                        {% if section.content and subsec_name in section.content %}
+                            {% set subsec_value = section.content[subsec_name] %}
+                            {% if subsec_value %}
+                                {{ subsec_value }}
+                            {% else %}
+                                
+                            {% endif %}
+                        {% else %}
+                            
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="footer">
+        {{ title }} Dokument
+    </div>
+</body>
+</html>

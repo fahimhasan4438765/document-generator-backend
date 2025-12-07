@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .header-banner {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .cover-title {
+            font-size: 28pt;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .cover-subtitle {
+            font-size: 16pt;
+            color: #666;
+        }
+        .header-image {
+            margin-top: 20px;
+        }
+        .cover-page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            page-break-after: always;
+        }
+        .content-section {
+            margin-bottom: 25px;
+        }
+        .section-label {
+            font-size: 12pt;
+            text-transform: uppercase;
+            color: #555;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        .section-value {
+            font-size: 14pt;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .divider {
+            height: 1px;
+            background-color: #eee;
+            margin: 25px 0;
+        }
+        .signature-box {
+            background-color: #f8f8f8;
+            padding: 25px;
+            margin-top: 45px;
+            width: 220px;
+            font-size: 12pt;
+        }
+        .toc-page {
+            page-break-before: always;
+            page-break-after: always;
+            min-height: 100vh;
+        }
+        .toc-title {
+            font-size: 20pt;
+            font-weight: bold;
+            margin-top: 40px;
+            margin-bottom: 35px;
+            text-align: center;
+            color: #555;
+        }
+        .toc-entry {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 12pt;
+        }
+        .toc-link {
+            font-weight: normal;
+        }
+        .toc-section {
+            font-weight: bold;
+            font-size: 13pt;
+        }
+        .toc-dots {
+            flex-grow: 1;
+            border-bottom: 1px dotted #000;
+            margin: 0 8px;
+            position: relative;
+            top: -5px;
+        }
+        .section-title {
+            font-size: 16pt;
+            font-weight: bold;
+            margin-top: 35px;
+            margin-bottom: 18px;
+            page-break-after: avoid;
+            color: #444;
+        }
+        .subsection-title {
+            font-size: 14pt;
+            font-weight: bold;
+            margin-top: 25px;
+            margin-bottom: 12px;
+            page-break-after: avoid;
+            color: #555;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 18px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+            font-size: 11pt;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        .page-break {
+            page-break-before: always;
+        }
+    </style>
+</head>
+<body>
+    <!-- Cover Page -->
+    <div class="cover-page">
+        <!-- Header Banner -->
+        <div class="header-banner">
+            <div class="cover-title">BODENUNTERSUCHUNG</div>
+            <div class="cover-subtitle">{{ document_subtitle|default('NACH DIN 18196') }}</div>
+            <div class="header-image">
+                <!-- Document icon -->
+                <!-- <img src="{{ logo_path }}" alt="Document Icon"> -->
+            </div>
+        </div>
+        
+        <!-- Project Description -->
+        <div class="content-section">
+            <div class="section-label">PROJEKTBESCHREIBUNG</div>
+            <div class="section-value">{{ project_name|default('Projektname') }}</div>
+            <div class="section-value">{{ project_line2|default('') }}</div>
+        </div>
+        
+        <!-- Location Information -->
+        <div class="content-section">
+            <div class="section-value">{{ property_info|default('FLURSTÜCK / GEMARKUNG') }}</div>
+            <div class="section-value">{{ street|default('STRASSE') }} {{ house_number|default('HAUSNUMMER') }}</div>
+            <div class="section-value">{{ postal_code|default('POSTLEITZAHL') }} {{ city|default('STADT') }}</div>
+        </div>
+        
+        <div class="divider"></div>
+        
+        <!-- Client Information -->
+        <div class="content-section">
+            <div class="section-label">AUFTRAGGEBER</div>
+            <div class="section-value">{{ client_company|default('FIRMA') }}</div>
+            <div class="section-value">{{ client_name|default('VORNAME NACHNAME') }}</div>
+            <div class="section-value">{{ client_street|default('STRASSE') }} {{ client_house_number|default('HAUSNUMMER') }}</div>
+            <div class="section-value">{{ client_postal_code|default('POSTLEITZAHL') }} {{ client_city|default('STADT') }}</div>
+        </div>
+        
+        <div class="divider"></div>
+        
+        <!-- Order Information -->
+        <div class="content-section">
+            <div class="section-label">AUFTRAG</div>
+            <div class="section-value">AUFTRAGSNUMMER: {{ order_number|default('DEALNUMMER') }}</div>
+            <div class="section-value">ERSTELLT AM: {{ creation_date|default('') }}</div>
+            <div class="section-value">ERSTELLT DURCH: {{ author|default('') }}</div>
+        </div>
+        
+        <!-- Sampling Location -->
+        <div class="content-section">
+            <div class="section-label">PROBENENTNAHMEORT</div>
+            <div class="section-value">{{ sampling_location|default('') }}</div>
+        </div>
+        
+        <!-- Signature -->
+        <div class="content-section">
+            <div class="section-label">UNTERSCHRIFT</div>
+            <div class="signature-box">
+                {{ signature_name|default('    ') }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Table of Contents -->
+    <div class="toc-page">
+        <div class="toc-title">Inhaltsverzeichnis</div>
+        
+        {% for section_item in structure %}
+            {% set outer_loop_index = loop.index %}
+            {% for section, subsections in section_item.items() %}
+                <div class="toc-entry">
+                    <span class="toc-link toc-section">{{ outer_loop_index }}. {{ section }}</span>
+                    <span class="toc-dots"></span>
+                </div>
+                
+                {% for subsection in subsections %}
+                    <div class="toc-entry" style="margin-left: 25px;">
+                        <span class="toc-link">{{ outer_loop_index }}.{{ loop.index }} {{ subsection }}</span>
+                        <span class="toc-dots"></span>
+                    </div>
+                {% endfor %}
+            {% endfor %}
+        {% endfor %}
+    </div>
+
+    <!-- Document Content -->
+    {% for section_item in structure %}
+        {% set outer_loop_index = loop.index %}
+        {% for section, subsections in section_item.items() %}
+            <div class="section-title">{{ outer_loop_index }}. {{ section }}</div>
+            
+            {% for subsection in subsections %}
+                <div class="subsection-title">{{ outer_loop_index }}.{{ loop.index }} {{ subsection }}</div>
+                
+                <!-- Render content for this subsection if it exists -->
+                {% set section_key = section %}
+                {% set subsection_key = subsection %}
+                
+                {% if section_data and section_data[section_key] and section_data[section_key][subsection_key] %}
+                    {{ section_data[section_key][subsection_key]|safe }}
+                {% else %}
+                    <p></p>
+                {% endif %}
+            {% endfor %}
+            
+            {% if not loop.last %}
+                <div class="page-break"></div>
+            {% endif %}
+        {% endfor %}
+    {% endfor %}
+</body>
+</html> 

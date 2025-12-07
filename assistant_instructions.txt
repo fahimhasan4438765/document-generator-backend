@@ -1,0 +1,132 @@
+ASSISTANT INSTRUCTIONS AND SYSTEM MESSAGES
+==========================================
+
+This document lists all instructions and system messages provided to the OpenAI assistant in the codebase.
+
+1. FILE UPLOAD - DOCUMENT DATA EXTRACTION
+------------------------------------------
+File: utils/file_upload.py
+Function: extract_document_data_from_file()
+Type: System Prompt + User Prompt
+
+System Prompt:
+"Ihre Aufgabe ist es, strukturierte Informationen aus dem bereitgestellten Dokument zu extrahieren und entsprechend einer vordefinierten Struktur zu organisieren.
+
+WICHTIGE ANWEISUNGEN:
+1. Sie erhalten rohen Textinhalt, der aus einem Dokument (PDF, DOCX, etc.) extrahiert wurde
+2. Sie erhalten auch eine strukturierte Vorlage mit Abschnitten und Unterabschnitten
+3. Ihre Aufgabe ist es, TATSÄCHLICHE INFORMATIONEN aus dem Dokument zu EXTRAHIEREN, die zu jedem Abschnitt/Unterabschnitt passen
+4. Geben Sie KEINE leeren Werte oder Platzhalter-Nachrichten zurück, wenn Sie relevanten Inhalt finden
+5. Sagen Sie NICHT "Keine Daten extrahiert" oder ähnliche Nachrichten
+6. EXTRAHIEREN Sie die TATSÄCHLICHEN DATEN aus dem Dokument für jeden Abschnitt, wo möglich
+7. Wenn es wirklich keine Informationen für einen Abschnitt gibt, lassen Sie ihn als leeren String
+
+Für jeden Abschnitt und Unterabschnitt in der Vorlage:
+- Durchsuchen Sie das gesamte Dokument nach relevanten Informationen
+- Extrahieren Sie vollständigen, aussagekräftigen Inhalt (mehrere Sätze wo angemessen)
+- Behalten Sie technische Details, Messungen und spezifische Terminologie bei
+- Formatieren Sie den extrahierten Text ordnungsgemäß (Absätze, Zeilenumbrüche, etc.)
+
+Geben Sie NUR ein JSON-Objekt mit dieser Struktur zurück:
+{
+    \"AbschnittName1\": {
+        \"Unterabschnitt1A\": \"Tatsächlich extrahierter Inhalt...\",
+        \"Unterabschnitt1B\": \"Mehr extrahierter Inhalt...\"
+    },
+    \"AbschnittName2\": {
+        \"Unterabschnitt2A\": \"Technischer Inhalt aus dem Dokument extrahiert...\"
+    }
+}
+
+Denken Sie daran, ich brauche Sie, um TATSÄCHLICHE INFORMATIONEN aus dem Dokument zu extrahieren - erstellen Sie KEINE generischen Vorlagentexte oder Platzhalter."
+
+User Prompt:
+"Bitte analysieren Sie diesen Dokumentinhalt und extrahieren Sie Informationen entsprechend der unten stehenden Struktur.
+Extrahieren Sie TATSÄCHLICHE INFORMATIONEN aus dem Inhalt - geben Sie keine Platzhalter oder leeren Antworten, wo Informationen vorhanden sind.
+
+DOKUMENTSTRUKTUR: [JSON structure provided]
+DOKUMENTINHALT: [File content provided]
+
+Für jeden Abschnitt und Unterabschnitt in der Struktur extrahieren Sie alle relevanten Informationen, die im Dokumentinhalt gefunden werden.
+Geben Sie ein JSON-Objekt zurück, das genau wie die Vorlage strukturiert ist (mit exakter Übereinstimmung der Abschnitts- und Unterabschnittsnamen).
+
+Für jeden Abschnitt, in dem Sie Informationen finden, extrahieren Sie die TATSÄCHLICHEN DATEN aus dem Dokument - nicht nur Platzhalter.
+Geben Sie nur leere Strings für Abschnitte zurück, in denen KEINE Informationen im Dokument vorhanden sind."
+
+
+2. FILE ATTACHMENT MESSAGE
+---------------------------
+File: utils/file_upload.py
+Function: attach_file_to_thread()
+Type: User Message
+
+Message:
+"Datei hochgeladen und verfügbar für die Analyse."
+
+3. CONVERSATION SYSTEM PROMPT
+------------------------------
+File: routers/conversation.py
+Function: start_conversation() / start_subsection_conversation()
+Type: System Message
+
+Message:
+"WICHTIGE FORMAT-ANWEISUNG: Für jede Antwort von Ihrer Seite MÜSSEN Sie ZWEI Teile im folgenden Format ausgeben:
+1) Ein rohes JSON-Objekt (beginnend mit '{'), das alle bisher extrahierten Informationen enthält,
+2) Ihre menschenlesbare Antwort, getrennt vom JSON durch genau zwei Zeilenumbrüche.
+Beispielformat:
+{\"[section]\": {\"[subsection]\": \"Inhalt für diesen Unterabschnitt gesammelt\"}}
+
+Ihre menschliche Antwort hier...
+Der Benutzer sieht nur den menschenlesbaren Teil, aber das JSON ist kritisch für die Systemfunktion.
+WICHTIG: Verwenden Sie KEINE Markdown-Codeblöcke (```) für den JSON-Teil. Stellen Sie das rohe JSON bereit, das mit dem '{' Zeichen beginnt.
+NICHTEINHALTUNG DIESES FORMATS führt zu Datenverlust. Beginnen Sie Ihre Antwort immer mit einem gültigen JSON-Objekt."
+
+4. FORMAT CORRECTION MESSAGE
+-----------------------------
+File: routers/conversation.py
+Function: _send_format_correction()
+Type: User Message
+
+Message:
+"KRITISCHE FORMAT-KORREKTUR: Ihre letzte Antwort hat nicht den erforderlichen Format. 
+Sie MÜSSEN ALLE Antworten in genau ZWEI Teilen ausgeben:
+
+1) Erstes Teil: Ein gültiges JSON-Objekt, das alle bisher gesammelten Informationen enthält
+2) Ihre menschenlesbare Nachricht nach ZWEI Zeilenumbrüchen
+
+Beispielformat:
+{\"Abschnitt Name\": {\"Unterabschnitt1\": \"Wert1\", \"Unterabschnitt2\": \"Wert2\"}}
+
+Ihre menschliche Antwort hier...
+
+Bitte helfen Sie weiter mit dem [topic] Dokument, aber FOLGEN SIE IMMER GENAU DIESEN EXAKTEN FORMAT."
+
+5. SUBSECTION CONTEXT MESSAGE
+------------------------------
+File: routers/conversation.py
+Function: start_subsection_conversation()
+Type: User Message
+
+Message:
+"Wir arbeiten jetzt am Unterabschnitt '[subsection]' im Abschnitt '[section]'."
+
+6. MESSAGE-FILE DEFAULT MESSAGE
+--------------------------------
+File: routers/upload.py
+Function: upload_file_to_message()
+Type: User Message
+
+Default Message (when no message provided):
+"Ich habe eine Datei hochgeladen: [filename]. Bitte analysieren Sie diese."
+
+SUMMARY
+-------
+The assistant receives several types of instructions:
+1. System prompts for data extraction (for files)
+2. Format instructions for conversation responses
+3. Context switching messages for subsections
+4. Correction messages when format is not followed
+5. File attachment notifications
+6. User messages with specific requests
+
+All instructions emphasize structured data extraction and specific formatting requirements for JSON responses. 
